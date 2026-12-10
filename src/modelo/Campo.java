@@ -1,0 +1,138 @@
+package modelo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import excecao.ExplosaoException;
+
+public class Campo {
+
+    private final int linha;
+    private final int coluna;
+
+    private boolean aberto = false;
+    private boolean minado = false;
+    private boolean marcado = false;
+
+    private List<Campo> vizinhos = new ArrayList<>();
+
+    Campo(int linha, int coluna) {
+        this.linha = linha;
+        this.coluna = coluna;
+    }
+
+    void setAberto(boolean aberto){
+        this.aberto = aberto;
+    }
+
+    public boolean isMarcado() {
+        return marcado; 
+    }
+
+    public boolean isAberto() {
+        return aberto; 
+    }
+
+    public boolean isFechado() {
+        return !aberto; 
+    }
+
+    public boolean isMinado() {
+        return minado;
+    }
+
+    public int getLinha(){
+        return linha;
+    }
+
+    public int getColuna(){
+        return coluna;
+    }
+
+    boolean objetivoAlcancado(){
+        boolean desvendado = !minado && aberto;
+        boolean protegido = minado && marcado;
+
+        return desvendado || protegido;
+    }
+
+    long minasNaVizinhaca() {
+        return vizinhos.stream().filter(v -> v.minado).count();
+    }
+
+    void reiniciar() {
+        aberto = false;
+        minado = false;
+        marcado = false;
+    }
+
+    public String toString() {
+        if(marcado){
+            return "x";
+        } else if(aberto && minado) {
+            return "*";
+        } else if(aberto && minasNaVizinhaca() > 0) {
+            return Long.toString(minasNaVizinhaca());
+        } else if(aberto){
+            return " ";
+        } else{
+            return "?";
+        }
+    }
+    
+    boolean adicionarVizinho(Campo vizinho) {
+
+        boolean linhaDiferente = linha != vizinho.linha;
+        boolean colunaDiferente = coluna != vizinho.coluna;
+
+        boolean ehDiagona = linhaDiferente && colunaDiferente;
+
+        int distanciaLinha = Math.abs(linha - vizinho.linha);
+        int distanciacoluna = Math.abs(coluna - vizinho.coluna);
+        int distanciaGeral = distanciaLinha + distanciacoluna;
+
+        if(distanciaGeral == 2 && ehDiagona) {
+            vizinhos.add(vizinho);
+            return true;
+        } else if(distanciaGeral == 1 && !ehDiagona) {
+            vizinhos.add(vizinho);
+            return true;
+        } else{
+            return false;
+        }
+    }
+
+    void alternarMarcacao() {
+        if(!aberto){
+            marcado = !marcado;
+        }
+    }
+
+    boolean abrir() {
+
+        if(!aberto && !marcado){
+            aberto = true;
+
+            if(minado) {
+                throw new ExplosaoException();
+            }
+
+            if(vizinhacaSegura()) {
+                vizinhos.forEach(v -> v.abrir());
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+
+    }
+
+    boolean vizinhacaSegura() {
+        return vizinhos.stream().noneMatch(v -> v.minado);
+    }
+
+    void minar(){
+        minado = true;
+    }
+}

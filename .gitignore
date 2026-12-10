@@ -1,0 +1,10 @@
+# Arquivos gerados pela compilação Java
+*.class
+/bin/
+/out/
+/build/
+/target/
+
+# Metadados do sistema operacional
+.DS_Store
+Thumbs.db
